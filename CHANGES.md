@@ -1,3 +1,6 @@
+* 0.103.0
+  * Minimum supported Rust version is bumped to 1.91.
+
 * 0.102.0
   * Fix binding generation with OpenCV 5.1.
   * The items generated from the `cv::ogl` namespace now have `OGL` prefix to avoid name conflicts with the `cv::ocl` module.

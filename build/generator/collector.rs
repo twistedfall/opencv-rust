@@ -158,7 +158,7 @@ impl<'r> Collector<'r> {
 		}
 
 		// merge module-specific *.externs.rs and generated type-specific *.type.externs.rs into a single sys.rs
-		let externs_rs = self.out_dir.join(format!("{module_opencv_name}.externs.rs"));
+		let externs_rs = self.out_dir.join(module_opencv_name).with_added_extension("externs.rs");
 		writeln!(sys_rs, "mod {module_rust_name}_sys {{")?;
 		writeln!(sys_rs, "\tuse super::*;")?;
 		writeln!(sys_rs)?;

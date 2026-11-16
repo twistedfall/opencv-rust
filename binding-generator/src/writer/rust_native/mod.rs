@@ -282,7 +282,7 @@ impl GeneratorVisitor<'_> for RustNativeBindingWriter {
 			cpp.write_all(b"}\n").expect("Can't write code wrapper end to cpp file");
 		}
 
-		let externs_path = self.out_dir.join(format!("{module_opencv_name}.externs.rs"));
+		let externs_path = self.out_dir.join(module_opencv_name).with_added_extension("externs.rs");
 		let mut externs_rs = BufWriter::new(File::create(externs_path).expect("Can't create rust exports file"));
 		write_lines(&mut externs_rs, self.extern_funcs).expect("Can't write extern funcs to file");
 		write_lines(&mut externs_rs, self.extern_classes).expect("Can't write extern classes to file");
@@ -299,7 +299,7 @@ fn write_lines<T: AsRef<[u8]>>(mut out: impl Write, mut v: Vec<(String, T)>) -> 
 
 fn ensure_filename_length(file_name: &mut String, reserve: usize) {
 	const MAX_FILENAME_LEN: usize = 255;
-	file_name.truncate(MAX_FILENAME_LEN - reserve);
+	file_name.truncate(file_name.floor_char_boundary(MAX_FILENAME_LEN - reserve));
 }
 
 fn rust_disambiguate_names<'tu, 'ge>(

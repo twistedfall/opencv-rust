@@ -228,7 +228,7 @@ impl StringExt for String {
 	fn bump_counter(&mut self) {
 		let idx = self
 			.rfind(|c: char| !c.is_ascii_digit())
-			.map_or_else(|| self.len(), |idx| idx + 1);
+			.map_or_else(|| self.len(), |idx| self.ceil_char_boundary(idx + 1));
 		match self[idx..].parse::<u32>() {
 			// parsing an empty string yields an error so that makes sure that [idx - 1] doesn't panic
 			Ok(counter) if self.as_bytes()[idx - 1] == b'_' => self.replace_range(idx.., &(counter + 1).to_string()),
@@ -469,7 +469,7 @@ impl StrExt for str {
 		let mut common_indent_len: Option<usize> = None;
 		for line in tpl.lines_with_nl() {
 			let Indent { len: new_indent, .. } = if let Some(len) = common_indent_len {
-				line[..len.min(line.len())].detect_indent()
+				line[..line.floor_char_boundary(len)].detect_indent()
 			} else {
 				line.detect_indent()
 			};
@@ -483,7 +483,7 @@ impl StrExt for str {
 		// interpolate vars keeping indent
 		if let Some(common_indent_len) = common_indent_len {
 			for line in tpl.lines() {
-				let line = &line[common_indent_len.min(line.len())..];
+				let line = &line[line.floor_char_boundary(common_indent_len)..];
 				let mut last_idx = 0;
 				for cap in VARS.captures_iter(line.as_bytes()) {
 					if let Some(whole) = cap.get(0)
@@ -519,10 +519,7 @@ impl StrExt for str {
 	}
 
 	fn trim_end_idx(&self) -> usize {
-		self
-			.char_indices()
-			.rfind(|(_, c)| !c.is_whitespace())
-			.map_or(0, |(i, _)| i + 1)
+		self.trim_end().len()
 	}
 
 	fn localname(&self) -> &str {

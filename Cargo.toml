@@ -9,7 +9,7 @@ categories = ["api-bindings", "computer-vision", "external-ffi-bindings", "multi
 license = "MIT"
 version = "0.102.0"
 edition = "2024"
-rust-version = "1.88.0"
+rust-version = "1.91.0"
 authors = ["Pro <twisted.fall@gmail.com>", "Mathieu Poumeyrol <kali@zoy.org>"]
 exclude = ["/.github", "/ci", "/tools", "/.editorconfig", "/.gitattributes", "/release.toml", "/rustfmt.toml", ".gitignore"]
 

@@ -78,7 +78,7 @@ pub fn strip_doxygen_comment_markers(comment: &str) -> String {
 			if let Some(line_trimmed) = line_trimmed.strip_prefix(MULTILINE_CONT) {
 				*line = line_trimmed;
 			} else {
-				let trim_start = line.trim_start_idx().min(2);
+				let trim_start = line.floor_char_boundary(line.trim_start_idx().min(2));
 				*line = &line[trim_start..];
 			}
 		}
@@ -105,7 +105,7 @@ pub fn strip_doxygen_comment_markers(comment: &str) -> String {
 		} else {
 			let indent_len = common_indent.unwrap_or_default().len;
 			if line.len() > indent_len {
-				line = &line[indent_len..];
+				line = &line[line.floor_char_boundary(indent_len)..];
 			} else {
 				line = "\n";
 			}
@@ -140,6 +140,12 @@ mod test {
 
 	#[test]
 	fn test_strip_comment_markers() {
+		assert_eq!("é", &strip_doxygen_comment_markers("/** é */"));
+		assert_eq!("名前", &strip_doxygen_comment_markers("// 名前"));
+		assert_eq!(
+			"x\n\u{2003}\ny",
+			&strip_doxygen_comment_markers("/**\n * x\n\u{2003}\n * y\n */")
+		);
 		assert_eq!("test", &strip_doxygen_comment_markers("/** test */"));
 		assert_eq!("test", &strip_doxygen_comment_markers("//   test"));
 		assert_eq!("test", &strip_doxygen_comment_markers("/*test */"));

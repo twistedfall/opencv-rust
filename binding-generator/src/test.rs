@@ -232,6 +232,12 @@ fn replace_in_place_regex_cb() {
 
 #[test]
 fn bump_counter() {
+	for (name, expected) in [("é", "é_1"), ("é1", "é1_1"), ("é_1", "é_2"), ("名前", "名前_1")] {
+		let mut name = name.to_string();
+		name.bump_counter();
+		assert_eq!(expected, name);
+	}
+
 	{
 		let mut s = "".to_string();
 		s.bump_counter();
@@ -295,6 +301,11 @@ fn bump_counter() {
 
 #[test]
 fn interpolate() {
+	for (tpl, expected) in [("  x\n€", "  x\n€"), ("  x\n\u{2003}\n  y", "x\n\u{2003}\ny")] {
+		let res = tpl.compile_interpolation().interpolate(&HashMap::<_, &str>::new());
+		assert_eq!(expected, res);
+	}
+
 	{
 		let tpl = "";
 		let res = tpl.compile_interpolation().interpolate(&HashMap::from([("test", "test")]));
@@ -451,6 +462,21 @@ test
 
 #[test]
 fn trim_index() {
+	for (s, expected, expected_end) in [
+		("é  ", "é", 2),
+		("  名前\n", "名前", 8),
+		("\u{2003}😀\u{2003}", "😀", 7),
+		("\u{2003}\n", "", 0),
+	] {
+		let start = s.trim_start_idx();
+		let end = s.trim_end_idx();
+		assert_eq!(expected_end, end);
+		assert!(s.is_char_boundary(end));
+		if start <= end {
+			assert_eq!(expected, &s[start..end]);
+		}
+	}
+
 	let s = "test";
 	assert_eq!(0, s.trim_start_idx());
 	assert_eq!(4, s.trim_end_idx());
