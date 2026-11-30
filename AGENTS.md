@@ -25,9 +25,12 @@ is made by changing the **generator**, not by editing generated Rust.
 
 ## Build & test
 
-Requires a local OpenCV (4.x or 5.x) and `libclang`.
+Requires a local OpenCV (4.x or 5.x) and `libclang`. Set up `tools/config.sh` from `tools/config.tpl.sh` before running
+the version-specific test scripts.
 
 ```bash
+tools/test-4.sh                      # workspace tests for all targets with OpenCV 4
+tools/test-5.sh                      # workspace tests for all targets and features with OpenCV 5
 cargo test -vv --features rgb,f16    # full crate tests, needs OpenCV, -vv shows generator output; essential when debugging generation
 tools/generate-bindings.sh           # useful during the development to see how the code changes affect the binding generation (requires `tools/config.sh` set up)
 ci/script.sh                         # what CI runs (env-driven; see the OPENCV_* vars below)
@@ -35,8 +38,8 @@ ci/script.sh                         # what CI runs (env-driven; see the OPENCV_
 
 Discovery is controlled by env vars, all documented in `README.md`: `OPENCV_LINK_LIBS`,
 `OPENCV_LINK_PATHS`, `OPENCV_INCLUDE_PATHS`, `OPENCV_DISABLE_PROBES`, `OpenCV_DIR`, `VCPKG_ROOT`, …
-`tools/env-4.sh` / `tools/env-5.sh` set them from an untracked `tools/config.sh` (copy from
-`tools/config.tpl.sh`).
+The test scripts source `tools/env-4.sh` and `tools/env-5.sh`, respectively, to load their OpenCV settings from the
+untracked `tools/config.sh`.
 
 Generator-internal env vars: `OCVRS_DOCS_GENERATE_DIR` (write bindings into `docs/`),
 `OCVRS_PARSING_HEADERS`, `OCVRS_OVERRIDE`, `OCVRS_FFI_EXPORT_SUFFIX`.
